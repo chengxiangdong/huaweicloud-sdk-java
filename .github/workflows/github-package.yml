@@ -27,7 +27,7 @@ jobs:
           mvn -B clean deploy \
             -DskipTests \
             -Dgpg.skip=true \
-            -DaltDeploymentRepository="github::default::https://maven.pkg.github.com/${{ github.repository }}" \
+            -DaltDeploymentRepository="github::default::https://maven.pkg.github.com/huaweicloud/huaweicloud-sdk-java-v3" \
             -s "${{ github.workspace }}/settings.xml"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.ghtoken }}
