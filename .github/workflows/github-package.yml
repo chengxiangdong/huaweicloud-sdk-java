@@ -1,7 +1,11 @@
 name: Publish to GitHub Packages
 
 on:
-  workflow_dispatch:
+  workflow_dispatch:inputs:
+    tag:
+      description: '选择版本'
+      required: false
+      type: string
   release:
     types: [created]
 
@@ -13,8 +17,28 @@ jobs:
       packages: write
 
     steps:
+      - name: Resolve target ref
+        id: resolve_ref
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            INPUT_TAG="${{ inputs.tag }}"
+            if [ -n "$INPUT_TAG" ]; then
+              case "$INPUT_TAG" in
+                refs/tags/*) REF="$INPUT_TAG" ;;
+                *) REF="refs/tags/$INPUT_TAG" ;;
+              esac
+            else
+              REF="${{ github.ref }}"
+            fi
+          else
+            REF="${{ github.ref }}"
+          fi
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+          echo "Checking out ref: $REF"
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.resolve_ref.outputs.ref }}
       - name: Set up JDK 8
         uses: actions/setup-java@v6
         with:
